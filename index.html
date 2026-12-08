@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Other Side of Love</title>
+  <style>
+    html { background:#000; color:#fff; font:18px Arial, sans-serif; }
+    #launcher { min-height:90vh; display:grid; place-content:center; gap:1rem; text-align:center; }
+    #launcher[hidden] { display:none; }
+    #launcher button, #launcher a { padding:.65rem 1rem; font:inherit; }
+    #launcher button { background:#e4e4e4; color:#000; border:0; font-weight:700; cursor:pointer; }
+    #launcher-links { display:flex; flex-wrap:wrap; justify-content:center; gap:.75rem; }
+    #launcher a { color:#d9f9e5; text-decoration-color:#73937f; text-underline-offset:3px; }
+  </style>
+</head>
+<body>
+  <main id="launcher" hidden>
+    <h1>The Other Side of Love</h1>
+    <button type="button" id="open-screens">Open both screens</button>
+    <nav id="launcher-links" aria-label="Open a screen">
+      <a href="?screen=human">Human screen</a>
+      <a href="?screen=ai">AI screen</a>
+      <a href="?screen=human&amp;preview=1">Human UI preview</a>
+      <a href="?screen=ai&amp;preview=1">AI UI preview</a>
+    </nav>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const screenRole = params.get("screen");
+    const preview = params.get("preview") === "1";
+    if (screenRole === "human" || screenRole === "ai") {
+      document.title += screenRole === "human" ? " | Human" : " | AI";
+      const p5Library = document.createElement("script");
+      p5Library.src = "https://cdn.jsdelivr.net/npm/p5@2/lib/p5.min.js";
+      p5Library.async = false;
+      const sketch = document.createElement("script");
+      const sketches = preview ? { human: "sketch3.js", ai: "sketch4.js" } : { human: "sketch5.js", ai: "sketch6.js" };
+      sketch.src = sketches[screenRole];
+      sketch.async = false;
+      document.head.append(p5Library, sketch);
+    } else {
+      document.getElementById("launcher").hidden = false;
+      document.getElementById("open-screens").addEventListener("click", () => {
+        const aiWindow = window.open("?screen=ai", "love-ai", "popup,width=960,height=680");
+        if (aiWindow) location.href = "?screen=human";
+      });
+    }
+  </script>
+</body>
+</html>
